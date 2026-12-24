@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.streamlit/secrets.toml
+
+# Source data and customer/order-level analytical extracts are not public artifacts.
+data/raw/
+data/processed/
+outputs/cleaned_orders.csv
+outputs/cleaned_customers.csv
+outputs/zippto_analysis.db
+outputs/dashboard_orders_private.csv
+outputs/dashboard_customers_private.csv
+*.db
+
+# Generated build files
+reports/*.png

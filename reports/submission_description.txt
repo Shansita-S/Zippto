@@ -1,0 +1,3 @@
+Evaluated overnight delivery demand, data quality, and full store-night unit economics across four cities.
+Measured the randomized free-delivery effect using assigned-user denominators and customer-level uncertainty.
+Delivered reproducible SQL, privacy-safe Streamlit dashboards, a four-week forecast, and evidence-led CFO recommendations.

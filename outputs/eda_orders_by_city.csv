@@ -1,0 +1,9 @@
+city,period,delivered_orders,gmv,customers
+Bengaluru,Day,97065,55873550.04,13614
+Bengaluru,Night,10070,4806626.25,3089
+Gurugram,Day,51533,29801155.29,7155
+Gurugram,Night,5239,2469618.56,1583
+Hyderabad,Day,50983,29304310.17,7105
+Hyderabad,Night,5061,2420228.8,1560
+Mumbai,Day,88057,50712036.44,11975
+Mumbai,Night,8973,4243680.65,2736

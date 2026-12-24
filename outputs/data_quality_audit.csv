@@ -1,0 +1,13 @@
+issue,rows_before,rows_affected,fix_applied,rows_after
+Raw order rows,340249,0,Source file retained unchanged.,340249
+UTC-stamped timestamps,340249,102224,legacy_pos values ending in Z were parsed as UTC and converted to Asia/Kolkata; app naive values were interpreted as IST.,340249
+City spelling variants,340249,102359,"Trimmed whitespace and mapped known aliases to Bengaluru, Mumbai, Gurugram, or Hyderabad.",340249
+Refund transaction rows,340249,10128,Separated negative REFUNDED rows from order records; removed exact duplicate refund transactions only; linked the -R refund ID suffix to its parent order.,330121
+Duplicate refund transaction rows after city normalization,10128,73,Removed repeated source rows after canonicalizing city aliases; distinct refund amounts/events were retained.,10055
+Repeated non-refund order IDs,330121,3579,Kept one source record per order_id after canonicalizing timestamps/cities; preferred app then earliest source row.,326542
+Test orders,326542,900,Excluded is_test=true records before business KPI calculations.,325642
+Non-delivered statuses,325642,8661,Only DELIVERED records are included in business KPIs.,316981
+Invalid required delivered-order fields,316981,0,Excluded rows missing order ID/IST timestamp or with invalid GMV/promised minutes.,316981
+Discount exceeds GMV,316981,0,Retained and flagged; source values are not silently capped or rewritten.,316981
+Unmatched dimension keys,316981,0,"Retained for audit; unmatched customer=0, store=0, rider=0.",316981
+Refunds without retained delivered parent,10055,0,Retained in the refund ledger and excluded from delivered-order refund aggregates.,10055

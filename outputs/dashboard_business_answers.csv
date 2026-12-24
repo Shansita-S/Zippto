@@ -1,0 +1,13 @@
+question_id,business_question,answer
+Q1,How many delivered orders remain after cleaning across all 16 weeks?,"316,981 delivered orders"
+Q2,"What is net GMV (GMV minus refunds) by city since launch, ranked highest to lowest?","Bengaluru: INR 32,121,169.32; Mumbai: INR 29,161,178.50; Gurugram: INR 17,015,338.94; Hyderabad: INR 16,814,771.92"
+Q3,What share of delivered orders since launch are night orders?,16.89%
+Q4,What is average GMV for night and day orders since launch?,Night: INR 475.08; Day: INR 575.30
+Q5,What is the on-time delivery percentage for night and day orders since launch?,Night: 80.31%; Day: 66.58%
+Q6,What is contribution margin per order for night and day since launch?,Night: INR -24.04/order; Day: INR 94.67/order
+Q7,Which city has the most negative night contribution margin per order?,Hyderabad: INR -54.35/night order
+Q8,"Among customers with a night order since launch, what percentage placed at least two?",85.72%
+Q9,What is refunded GMV as a percentage of GMV for night and day orders?,Night: 2.73%; Day: 1.82%
+Q10,How many duplicate non-refund order rows were removed?,"3,579 duplicate non-refund order rows"
+Q11,How many raw order rows were stamped in UTC?,"102,224 raw UTC-stamped rows"
+Q12,"How many night orders per assigned user did treatment and control place, and what is the lift?","free_delivery: 0.7467 orders/user (21,098 assigned); control: 0.6501 orders/user (20,902 assigned); treatment lift: 14.85%"

@@ -1,0 +1,27 @@
+{
+  "raw_order_rows": 340249,
+  "source_status_counts": {
+    "DELIVERED": 321328,
+    "REFUNDED": 10128,
+    "CANCELLED": 8793
+  },
+  "raw_test_rows": 917,
+  "utc_timestamp_rows": 102224,
+  "duplicate_refund_rows_removed": 73,
+  "duplicate_nonrefund_order_rows_removed": 3579,
+  "test_rows_removed_after_order_deduplication": 900,
+  "non_delivered_rows_removed": 8661,
+  "invalid_delivered_rows_removed": 0,
+  "clean_delivered_orders": 316981,
+  "delivered_orders_missing_delivery_minutes": 0,
+  "city_rows_standardized": 102359,
+  "discount_exceeds_gmv_rows_retained": 0,
+  "unmatched_customers": 0,
+  "unmatched_stores": 0,
+  "unmatched_riders": 0,
+  "refund_rows_after_duplicate_cleanup": 10055,
+  "unmatched_refund_rows": 0,
+  "launch_date_ist": "2026-09-28",
+  "timezone_policy": "app naive timestamps interpreted as IST; legacy_pos Z timestamps converted from UTC to IST",
+  "accounting_policy": "Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders."
+}

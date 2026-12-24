@@ -1,0 +1,5 @@
+week_start,predicted_night_orders,lower_95,upper_95,model
+2026-11-23,3570.0,3529.8,3610.2,four-week mean baseline
+2026-11-30,3570.0,3529.8,3610.2,four-week mean baseline
+2026-12-07,3570.0,3529.8,3610.2,four-week mean baseline
+2026-12-14,3570.0,3529.8,3610.2,four-week mean baseline

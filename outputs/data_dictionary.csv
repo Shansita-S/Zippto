@@ -1,0 +1,29 @@
+table,column,dtype,non_null_rows,null_rows,distinct_non_null,definition
+orders,order_id,object,340249,0,336547,Order business key; refund transaction IDs use the -R suffix and map to the parent order ID.
+orders,customer_id,object,340249,0,40403,
+orders,store_id,object,340249,0,28,
+orders,rider_id,object,340249,0,240,
+orders,city,object,340249,0,13,
+orders,created_at,object,340249,0,333070,Source timestamp; app timestamps are naive IST and legacy_pos timestamps carry Z (UTC).
+orders,source_system,object,340249,0,2,
+orders,status,object,340249,0,3,
+orders,gmv,float64,340249,0,105242,Gross merchandise value in INR; refund transactions are negative and stored separately from delivered orders.
+orders,discount,float64,340249,0,5120,Discount applied to the order in INR.
+orders,delivery_fee,float64,340249,0,3,Delivery-fee revenue in INR.
+orders,promo_code,object,59350,280899,2,
+orders,promised_minutes,int64,340249,0,2,Promised delivery duration in minutes.
+orders,delivered_minutes,float64,321328,18921,24,Observed delivery duration in minutes.
+orders,is_test,bool,340249,0,2,Source-provided flag identifying test orders.
+customers,customer_id,object,42000,0,42000,
+customers,city,object,42000,0,4,
+customers,signup_date,object,42000,0,400,Customer signup date.
+stores,store_id,object,28,0,28,
+stores,city,object,28,0,4,
+stores,night_enabled,bool,28,0,2,Whether the store incurs the supplied fixed night operating cost.
+riders,rider_id,object,240,0,240,
+riders,city,object,240,0,4,
+assignments,customer_id,object,42000,0,42000,
+assignments,experiment_group,object,42000,0,2,Randomized assignment group: free_delivery or control.
+assignments,assigned_at,object,42000,0,1,
+rider_rates,hour,int64,24,0,24,
+rider_rates,rider_cost_per_order,float64,24,0,3,Rider cost per order for the specified hour.
