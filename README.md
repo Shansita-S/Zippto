@@ -130,6 +130,7 @@ Applicable pages share city, store, hour-band, week, night/day, and experiment-g
 - `outputs/night_demand_forecast.csv` and `forecast_report.md`.
 - `outputs/validation_report.md`.
 - `reports/CFO_decision_memo.pdf`, `reports/Zippto_Night_Owl_Analytics_Report.pdf`, and `reports/Zippto_Night_Owl_Analytics_Report.md`.
+- Final audit evidence: `outputs/FINAL_SUBMISSION_READINESS_REPORT.md`, `final_project_inventory.md`, `final_data_quality_audit.md`, `final_12_question_validation.csv`, `final_unit_economics_audit.md`, `final_experiment_audit.md`, `final_dashboard_qa.md`, and `final_report_audit.md`.
 
 `cleaned_orders.csv`, `cleaned_customers.csv`, the private working extracts, SQLite database, raw archive, and extracted raw records are Git-ignored. Aggregates used by the dashboard are safe to include.
 

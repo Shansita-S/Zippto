@@ -8,6 +8,7 @@ def test_night_boundaries_are_midnight_inclusive_and_four_am_exclusive():
         {
             "created_at_ist": pd.to_datetime(
                 [
+                    "2026-09-27 23:59:00+05:30",
                     "2026-09-28 00:00:00+05:30",
                     "2026-09-28 03:59:00+05:30",
                     "2026-09-28 04:00:00+05:30",
@@ -16,5 +17,5 @@ def test_night_boundaries_are_midnight_inclusive_and_four_am_exclusive():
         }
     )
     result = add_ist_time_dimensions(frame)
-    assert result["is_night"].tolist() == [True, True, False]
-    assert result["period"].tolist() == ["Night", "Night", "Day"]
+    assert result["is_night"].tolist() == [False, True, True, False]
+    assert result["period"].tolist() == ["Day", "Night", "Night", "Day"]

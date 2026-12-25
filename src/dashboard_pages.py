@@ -19,6 +19,10 @@ def _load() -> dict[str, pd.DataFrame]:
     return load_dashboard_data(OUTPUT_DIR)
 
 
+def _clear_store_filter() -> None:
+    st.session_state["dashboard_store_filter"] = []
+
+
 def _filters(data: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict[str, Any]]:
     orders = data["orders_aggregate"]
     cities = ["All"] + sorted(orders["city"].dropna().unique().tolist())
@@ -28,7 +32,12 @@ def _filters(data: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict[str, Any
     periods = sorted(orders["period"].dropna().unique().tolist())
     hour_bands = sorted(orders["hour_band"].dropna().unique().tolist())
     st.sidebar.markdown("### Filters")
-    city = st.sidebar.selectbox("City", cities, key="dashboard_city_filter")
+    city = st.sidebar.selectbox(
+        "City",
+        cities,
+        key="dashboard_city_filter",
+        on_change=_clear_store_filter,
+    )
     available_stores = orders.loc[
         orders["city"].eq(city) if city != "All" else orders["city"].notna(),
         "store_id",
@@ -45,18 +54,21 @@ def _filters(data: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict[str, Any
         "Week starting (IST)",
         all_weeks,
         default=postlaunch_weeks or all_weeks,
+        help="Clear the selection to include all available weeks.",
         key="dashboard_week_filter",
     )
     selected_periods = st.sidebar.multiselect(
         "Night/day",
         periods,
         default=periods,
+        help="Clear the selection to include both periods.",
         key="dashboard_period_filter",
     )
     selected_hour_bands = st.sidebar.multiselect(
         "Hour band",
         hour_bands,
         default=hour_bands,
+        help="Clear the selection to include all hour bands.",
         key="dashboard_hour_band_filter",
     )
     selected_groups = st.sidebar.multiselect(
@@ -91,9 +103,10 @@ def _filters(data: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict[str, Any
         "hour_bands": selected_hour_bands,
         "groups": selected_groups,
     }
-    start = min(weeks) if weeks else "none"
-    end = max(weeks) if weeks else "none"
-    st.sidebar.caption(f"Selected week range: {start} to {end}")
+    if weeks:
+        st.sidebar.caption(f"Selected week range: {min(weeks)} to {max(weeks)}")
+    else:
+        st.sidebar.caption("Selected week range: all available weeks")
     return filtered, selections
 
 
@@ -131,6 +144,8 @@ def _selected_customers(
         users = users.loc[users["city"].eq(selection["city"])]
     if selection["groups"]:
         users = users.loc[users["experiment_group"].isin(selection["groups"])]
+    else:
+        users = users.iloc[0:0]
     return users
 
 
@@ -184,7 +199,9 @@ def executive_overview() -> None:
         columns = st.columns(2)
         for column, (label, value) in zip(columns, kpis[start : start + 2]):
             column.metric(label, value)
-    st.caption(    "Night repeat rate covers the full post-launch period for the selected city/group; it is not narrowed by week, hour-band, or night/day filters.")
+    st.caption(
+        "Night repeat rate covers the full post-launch period for the selected city/group; it is not narrowed by week, hour-band, or night/day filters."
+    )
 
     weekly = rows.groupby(["week_start", "period"], as_index=False).agg(
         delivered_orders=("delivered_orders", "sum"),
@@ -203,7 +220,7 @@ def executive_overview() -> None:
                 title="Delivered orders by week",
                 labels={"week_start": "Week starting (IST)", "delivered_orders": "Orders"},
             ),
-            use_container_width=True,
+            width="stretch",
         )
     with right:
         city = rows.groupby(["city", "period"], as_index=False).agg(
@@ -219,7 +236,7 @@ def executive_overview() -> None:
                 title="Contribution margin by city and period",
                 labels={"city": "City", "contribution_margin": "Contribution margin (INR)"},
             ),
-            use_container_width=True,
+            width="stretch",
         )
 
     st.subheader("Validated Ask the Data")
@@ -231,7 +248,9 @@ def executive_overview() -> None:
     )
     selected = answers.loc[answers["business_question"].eq(question)].iloc[0]
     st.info(selected["answer"])
-    st.caption("Answers are drawn from validated SQL/Python analysis; this interface does not run arbitrary SQL.")
+    st.caption(
+        "Answers are drawn from validated SQL/Python analysis; this interface does not run arbitrary SQL."
+    )
 
 
 def night_day_analysis() -> None:
@@ -268,7 +287,7 @@ def night_day_analysis() -> None:
             title="Delivered orders by hour of order creation (IST)",
             labels={"hour_ist": "Hour (IST)", "delivered_orders": "Delivered orders"},
         ),
-        use_container_width=True,
+        width="stretch",
     )
     left, right = st.columns(2)
     with left:
@@ -281,7 +300,7 @@ def night_day_analysis() -> None:
                 title="Average order value by hour",
                 labels={"hour_ist": "Hour (IST)", "average_order_value": "AOV (INR)"},
             ),
-            use_container_width=True,
+            width="stretch",
         )
     with right:
         st.plotly_chart(
@@ -294,7 +313,7 @@ def night_day_analysis() -> None:
                 title="On-time delivery by hour",
                 labels={"hour_ist": "Hour (IST)", "on_time_pct": "On-time (%)"},
             ),
-            use_container_width=True,
+            width="stretch",
         )
     city = rows.groupby(["city", "period"], as_index=False).agg(
         delivered_orders=("delivered_orders", "sum"),
@@ -312,9 +331,9 @@ def night_day_analysis() -> None:
             title="Night and day demand by city",
             labels={"city": "City", "delivered_orders": "Delivered orders"},
         ),
-        use_container_width=True,
+        width="stretch",
     )
-    st.dataframe(city, use_container_width=True, hide_index=True)
+    st.dataframe(city, width="stretch", hide_index=True)
 
 
 def unit_economics() -> None:
@@ -363,7 +382,7 @@ def unit_economics() -> None:
                 yaxis_title="INR",
                 showlegend=False,
             ),
-            use_container_width=True,
+            width="stretch",
         )
     city = rows.groupby(["city", "period"], as_index=False).agg(
         orders=("delivered_orders", "sum"),
@@ -382,7 +401,7 @@ def unit_economics() -> None:
             title="Contribution margin per order by city",
             labels={"city": "City", "cm_per_order": "CM/order (INR)"},
         ),
-        use_container_width=True,
+        width="stretch",
     )
     hourly = rows.groupby(["hour_ist", "period"], as_index=False).agg(
         orders=("delivered_orders", "sum"),
@@ -401,7 +420,7 @@ def unit_economics() -> None:
             title="Contribution margin per order by order hour",
             labels={"hour_ist": "Hour (IST)", "cm_per_order": "CM/order (INR)"},
         ),
-        use_container_width=True,
+        width="stretch",
     )
     st.subheader("Store-night reconciliation")
     store_nights = data["store_night_reconciliation"].copy()
@@ -432,13 +451,13 @@ def unit_economics() -> None:
                 "unallocated_zero_order_cost",
             ]
         ],
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
     st.subheader("Order-level drill-down (local only)")
     private_path = OUTPUT_DIR / "dashboard_orders_private.csv"
     if private_path.is_file():
-        detail = pd.read_csv(private_path)
+        detail = pd.read_csv(private_path, low_memory=False)
         detail["hour_band"] = np.select(
             [
                 detail["hour_ist"].lt(4),
@@ -491,7 +510,7 @@ def unit_economics() -> None:
         st.caption(f"Showing {len(detail.iloc[start:start + page_size]):,} of {len(detail):,} matching orders.")
         st.dataframe(
             detail.iloc[start : start + page_size][columns],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -507,6 +526,9 @@ def experiment_analysis() -> None:
         "Intent-to-treat analysis uses all randomized customers, including assigned users with zero orders.",
     )
     _, selection = _filters(data)
+    if not selection["groups"]:
+        _no_rows()
+        return
     st.caption(
         "Experiment outcomes are night-based and assigned-user level; store and hour-band filters do not redefine the randomized population."
     )
@@ -536,10 +558,10 @@ def experiment_analysis() -> None:
             )
         else:
             columns[0].metric("Selected group users", f"{int(metrics['assigned_users'].sum()):,}")
-    st.dataframe(metrics, use_container_width=True, hide_index=True)
+    st.dataframe(metrics, width="stretch", hide_index=True)
     ci = data["experiment_confidence_intervals"]
     st.subheader("Overall treatment-effect confidence intervals")
-    st.dataframe(ci, use_container_width=True, hide_index=True)
+    st.dataframe(ci, width="stretch", hide_index=True)
     weekly = data["experiment_city_weekly"].copy()
     if selection["city"] != "All":
         weekly = weekly.loc[weekly["city"].eq(selection["city"])]
@@ -561,10 +583,10 @@ def experiment_analysis() -> None:
                 "night_orders_per_assigned_user": "Night orders / assigned user",
             },
         ),
-        use_container_width=True,
+        width="stretch",
     )
     st.subheader("Randomization balance")
-    st.dataframe(data["randomization_balance"], use_container_width=True, hide_index=True)
+    st.dataframe(data["randomization_balance"], width="stretch", hide_index=True)
     st.caption(
         "Weekly treatment/control patterns are descriptive. Eight post-launch weeks cannot separate novelty from calendar trends or changing cohort composition."
     )
@@ -607,9 +629,9 @@ def customer_behaviour() -> None:
             title="Assigned users by night-frequency and day-shopping segment",
             labels={"customer_segment": "Night segment", "assigned_users": "Assigned users"},
         ),
-        use_container_width=True,
+        width="stretch",
     )
-    st.dataframe(city, use_container_width=True, hide_index=True)
+    st.dataframe(city, width="stretch", hide_index=True)
     st.caption(
         "These are descriptive post-launch segments. They do not establish that night ordering caused daytime order frequency to change."
     )
@@ -621,10 +643,10 @@ def data_quality() -> None:
         "Quality checks from the reproducible raw-to-clean pipeline. Source files and record-level extracts are not published.",
     )
     audit = data["data_quality"]
-    st.dataframe(audit, use_container_width=True, hide_index=True)
+    st.dataframe(audit, width="stretch", hide_index=True)
     questions = data["business_answers"]
     st.subheader("Validated business answers")
-    st.dataframe(questions, use_container_width=True, hide_index=True)
+    st.dataframe(questions, width="stretch", hide_index=True)
     st.info(
         "Refund IDs carry a -R suffix; the pipeline links them to their parent order. UTC timestamps come from legacy_pos Z-suffixed values. Discounts exceeding GMV are retained and flagged rather than silently capped."
     )

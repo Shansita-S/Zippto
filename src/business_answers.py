@@ -243,12 +243,37 @@ def run_business_answers(
     )
     q12 = results[12].set_index("experiment_group")
     exp_metrics = experiment["metrics"].set_index("experiment_group")
+    expected_assigned = experiment["assignment_users"].groupby(
+        "experiment_group"
+    ).size()
     for group in ["free_delivery", "control"]:
+        _assert_close(
+            float(q12.loc[group, "assigned_users"]),
+            float(expected_assigned.loc[group]),
+            f"Q12 assigned users {group}",
+            tolerance=0,
+        )
         _assert_close(
             float(q12.loc[group, "night_orders_per_assigned_user"]),
             float(exp_metrics.loc[group, "night_orders_per_assigned_user"]),
             f"Q12 {group}",
         )
+        _assert_close(
+            float(q12.loc[group, "night_orders"]),
+            float(exp_metrics.loc[group, "night_orders_per_assigned_user"])
+            * float(expected_assigned.loc[group]),
+            f"Q12 night orders {group}",
+        )
+    expected_lift = (
+        exp_metrics.loc["free_delivery", "night_orders_per_assigned_user"]
+        / exp_metrics.loc["control", "night_orders_per_assigned_user"]
+        - 1
+    ) * 100
+    _assert_close(
+        float(q12.iloc[0]["treatment_lift_pct"]),
+        float(expected_lift),
+        "Q12 treatment lift",
+    )
 
     answer_values = {
         1: f"{int(results[1].iloc[0, 0]):,} delivered orders",

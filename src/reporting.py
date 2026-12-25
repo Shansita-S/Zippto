@@ -13,6 +13,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
     Image,
+    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -280,10 +281,15 @@ def _write_cfo_pdf(text: str, path: Path) -> None:
             story.append(Paragraph(html.escape(line[3:]), styles["MemoTitle"]))
         elif line.startswith("### "):
             story.append(Paragraph(f"<b>{html.escape(line[4:])}</b>", styles["Heading3"]))
-        elif line.startswith("• "):
-            story.append(_paragraph(line, styles["MemoBody"]))
         elif line.strip():
-            story.append(_paragraph(line, styles["MemoBody"]))
+            content = line.replace("• ", "- ", 1) if line.startswith("• ") else line
+            escaped = html.escape(content)
+            parts = escaped.split("**")
+            markup = "".join(
+                f"<b>{part}</b>" if index % 2 else part
+                for index, part in enumerate(parts)
+            )
+            story.append(Paragraph(markup, styles["MemoBody"]))
         else:
             story.append(Spacer(1, 2))
     doc.build(story)
@@ -494,13 +500,17 @@ def _write_report_pdf(
         ]
         for row in experiment["weekly_trends"].itertuples(index=False)
     ]
-    story.append(Spacer(1, 8))
-    story.append(Paragraph("Weekly treatment/control trend", styles["Heading2"]))
+    weekly_table = _pdf_table(
+        ["Week start", "Group", "Night orders/user", "Night conversion"],
+        weekly_rows,
+        [1.3 * inch, 1.5 * inch, 1.7 * inch, 1.6 * inch],
+    )
     story.append(
-        _pdf_table(
-            ["Week start", "Group", "Night orders/user", "Night conversion"],
-            weekly_rows,
-            [1.3 * inch, 1.5 * inch, 1.7 * inch, 1.6 * inch],
+        KeepTogether(
+            [
+                Paragraph("Weekly treatment/control trend", styles["Heading2"]),
+                weekly_table,
+            ]
         )
     )
 
@@ -555,15 +565,26 @@ def _write_report_pdf(
             [1.1 * inch, 1.0 * inch, 1.0 * inch, 1.0 * inch, 2.2 * inch],
         )
     )
-    chart = root / "outputs" / "orders_by_week.png"
-    if chart.is_file():
-        story.append(Spacer(1, 10))
-        story.append(Paragraph("Weekly order trend", styles["Heading1"]))
-        story.append(Image(str(chart), width=6.6 * inch, height=3.0 * inch))
-    hourly_chart = root / "outputs" / "orders_by_hour.png"
-    if hourly_chart.is_file():
-        story.append(Paragraph("Orders by IST hour", styles["Heading1"]))
-        story.append(Image(str(hourly_chart), width=6.6 * inch, height=3.0 * inch))
+    chart_cells = []
+    for filename, title in [
+        ("orders_by_week.png", "Weekly order trend"),
+        ("orders_by_hour.png", "Orders by IST hour"),
+    ]:
+        chart = root / "outputs" / filename
+        if chart.is_file():
+            chart_cells.append(
+                [
+                    Paragraph(title, styles["Heading2"]),
+                    Image(str(chart), width=3.15 * inch, height=1.65 * inch),
+                ]
+            )
+    if chart_cells:
+        chart_table = Table(
+            [chart_cells],
+            colWidths=[3.2 * inch] * len(chart_cells),
+            hAlign="LEFT",
+        )
+        story.append(KeepTogether([Spacer(1, 8), chart_table]))
     doc.build(story)
 
 

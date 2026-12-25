@@ -83,6 +83,41 @@ def clean_sources(
 
     non_refunds = orders.loc[~refund_mask].copy()
     duplicate_order_ids = int(non_refunds["order_id"].duplicated().sum())
+    duplicate_rows = non_refunds.loc[
+        non_refunds["order_id"].duplicated(keep=False)
+    ]
+    duplicate_facts = [
+        column
+        for column in [
+            "customer_id",
+            "store_id",
+            "rider_id",
+            "city",
+            "created_at_ist",
+            "status",
+            "gmv",
+            "discount",
+            "delivery_fee",
+            "promo_code",
+            "promised_minutes",
+            "delivered_minutes",
+            "is_test",
+        ]
+        if column in duplicate_rows.columns
+    ]
+    conflicting_duplicate_groups = (
+        duplicate_rows.groupby("order_id", dropna=False)[duplicate_facts]
+        .nunique(dropna=False)
+        .gt(1)
+        .any(axis=1)
+    )
+    conflicting_duplicate_count = int(conflicting_duplicate_groups.sum())
+    if conflicting_duplicate_count:
+        raise ValueError(
+            f"Found {conflicting_duplicate_count:,} conflicting duplicate order IDs "
+            "after normalizing city and IST timestamps; resolve these records before "
+            "deduplication."
+        )
     non_refunds["_source_rank"] = (
         non_refunds["source_system"].astype("string").str.casefold().ne("app")
     ).astype("int8")
@@ -188,10 +223,17 @@ def clean_sources(
             len(refunds),
         ),
         (
+            "Conflicting duplicate order IDs after normalization",
+            int(duplicate_rows["order_id"].nunique()),
+            conflicting_duplicate_count,
+            "Compared customer, store, rider, normalized city/IST timestamp, status, amounts, delivery fields, promo code, and test flag; conflicting groups stop cleaning.",
+            int(duplicate_rows["order_id"].nunique()) - conflicting_duplicate_count,
+        ),
+        (
             "Repeated non-refund order IDs",
             len(non_refunds),
             duplicate_order_ids,
-            "Kept one source record per order_id after canonicalizing timestamps/cities; preferred app then earliest source row.",
+            "Validated matching business fields after canonicalizing timestamps/cities; kept one row per order_id, preferring app then earliest source row.",
             len(deduped),
         ),
         (
@@ -250,6 +292,7 @@ def clean_sources(
         "utc_timestamp_rows": utc_rows,
         "duplicate_refund_rows_removed": refund_duplicate_count,
         "duplicate_nonrefund_order_rows_removed": duplicate_order_ids,
+        "conflicting_duplicate_order_ids": conflicting_duplicate_count,
         "test_rows_removed_after_order_deduplication": test_orders,
         "non_delivered_rows_removed": non_delivered,
         "invalid_delivered_rows_removed": invalid_rows,

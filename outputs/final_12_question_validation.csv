@@ -1,0 +1,13 @@
+question_id,business_metric,final_answer,sql_query_reference,python_validation,status
+Q1,Delivered orders,"316,981 orders",Q1,Independent cleaned-order count,Pass
+Q2,Net GMV by city since launch,"Bengaluru INR 32,121,169.32; Mumbai INR 29,161,178.50; Gurugram INR 17,015,338.94; Hyderabad INR 16,814,771.92",Q2,Grouped GMV minus linked refunds by city,Pass
+Q3,Night share since launch,"16.89%",Q3,IST night-order count divided by launched delivered-order count,Pass
+Q4,Average GMV per order since launch,"Night INR 475.08; Day INR 575.30",Q4,Mean delivered-order GMV by IST period,Pass
+Q5,On-time percentage since launch,"Night 80.31%; Day 66.58%",Q5,Delivered minutes <= promised minutes by IST period; 0 eligible missing durations,Pass
+Q6,Contribution margin per order since launch,"Night INR -24.04; Day INR 94.67",Q6,Source cost model plus full store-night calendar,Pass
+Q7,Worst city by night CM/order,"Hyderabad INR -54.35/night order",Q7,City night CM/order including zero-order store costs (none in this dataset),Pass
+Q8,Night customer repeat rate,"85.72%",Q8,Customers with >=2 night orders divided by customers with >=1 since launch,Pass
+Q9,Refunded GMV rate,"Night 2.73%; Day 1.82%",Q9,Linked refunded GMV / GMV by IST period,Pass
+Q10,Duplicate non-refund order rows removed,"3,579 rows",Q10,Independent raw repeated-ID grouping and cleaning audit,Pass
+Q11,UTC-stamped raw order rows,"102,224 rows",Q11,Independent legacy_pos plus trailing-Z count,Pass
+Q12,Night orders per assigned user and treatment lift,"free_delivery 0.7467 (21,098 assigned); control 0.6501 (20,902 assigned); lift 14.85%",Q12,Customer-level ITT rates including zero-order users; SQL now validates assigned counts, order counts, rates and lift,Pass

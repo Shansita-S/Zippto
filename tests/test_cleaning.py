@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.cleaning import clean_sources
 
@@ -67,3 +68,29 @@ def test_duplicate_source_rows_normalize_to_one_ist_order_and_link_refund():
     assert not day["is_night"]
     assert night["refund_gmv"] == 25.0
     assert cleaned["summary"]["unmatched_refund_rows"] == 0
+
+
+def test_conflicting_duplicate_business_fields_stop_cleaning():
+    first = _order("O0000001", "2026-09-28 00:00:00", "app", "Bengaluru")
+    conflict = _order("O0000001", "2026-09-27T18:30:00Z", "legacy_pos", "BLR", gmv=101.0)
+    with pytest.raises(ValueError, match="conflicting duplicate order IDs"):
+        clean_sources(
+            pd.DataFrame([first, conflict]),
+            pd.DataFrame(
+                [{"customer_id": "C1", "city": "Bengaluru", "signup_date": "2026-01-01"}]
+            ),
+            pd.DataFrame(
+                [{"store_id": "S1", "city": "Bengaluru", "night_enabled": True}]
+            ),
+            pd.DataFrame([{"rider_id": "R1", "city": "Bengaluru"}]),
+            pd.DataFrame(
+                [
+                    {
+                        "customer_id": "C1",
+                        "experiment_group": "control",
+                        "assigned_at": "2026-09-28",
+                    }
+                ]
+            ),
+            {"gross_margin_on_goods": 0.22},
+        )
