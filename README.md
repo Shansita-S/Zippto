@@ -144,12 +144,4 @@ Applicable pages share city, store, hour-band, week, night/day, and experiment-g
 
 ## Deployment
 
-No public repository or deployment is claimed by this project. To deploy manually:
-
-1. Create a dedicated GitHub repository for this project and push the project directory after reviewing `git status` and confirming no raw/record-level files are staged.
-2. Confirm the generated aggregate CSVs are included; do not add `data/raw/`, `outputs/cleaned_orders.csv`, `outputs/cleaned_customers.csv`, private extracts, or the SQLite database.
-3. Sign in to Streamlit Community Cloud, authorize the repository, select the intended branch and `app.py`, and deploy.
-4. The dashboard requires no API keys or secrets. If deployment is private, configure access in Streamlit Cloud; repository visibility and deployment access are manual choices.
-5. Verify the hosted page after deployment before describing it as public. Dashboard screenshots belong in `assets/screenshots/`; they are generated during local visual validation and are not fabricated.
-
-The repository creation, GitHub authentication, push, and Streamlit deployment require your manual confirmation; none have been performed.
+https://zippto-c9pguu4fufc53xn8ned8uj.streamlit.app/
